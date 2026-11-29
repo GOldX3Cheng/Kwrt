@@ -23,14 +23,23 @@ rm -rf package/nss-packages/nss-userspace-oss
 sed -i "s/luci uboot-envtools wpad-openssl/luci uboot-envtools wpad-mbedtls/" target/linux/qualcommax/Makefile
 
 # ==================================================
-# 追加：luci-app-wolultra（Kwrt 官方源自带没有，直接放进 package/）
+# 追加：Vantage 主题 + 实时仪表盘
+# 2026-11-30：替换掉原来的 luci-app-wolultra（已从 .config 移除）
+# 仓库：https://github.com/anothaDev/luci-theme-vantage
+# 只拷两个包目录，跳过仓库里的 docs/tests/prototypes/security-tests
 # ==================================================
-rm -rf package/luci-app-wolultra
-tmpdir="$(mktemp -d)"
-git clone --depth 1 https://github.com/VIKINGYFY/packages.git "$tmpdir" || exit 1
-cp -rf "$tmpdir/luci-app-wolultra" package/
-rm -rf "$tmpdir"
-[ -f package/luci-app-wolultra/Makefile ] && echo "[OK] luci-app-wolultra 已就位" || { echo "[FAIL] luci-app-wolultra 缺失"; exit 1; }
+rm -rf package/luci-theme-vantage package/luci-app-vantage
+tmpv="$(mktemp -d)"
+git clone --depth 1 https://github.com/anothaDev/luci-theme-vantage.git "$tmpv" || exit 1
+cp -rf "$tmpv/luci-theme-vantage" package/
+cp -rf "$tmpv/luci-app-vantage" package/
+rm -rf "$tmpv"
+if [ -f package/luci-theme-vantage/Makefile ] && [ -f package/luci-app-vantage/Makefile ]; then
+    echo "[OK] Vantage 主题 + 仪表盘已就位"
+else
+    echo "[FAIL] Vantage 缺失"
+    exit 1
+fi
 
 # ==================================================
 # 精简 Kwrt 自带 DEFAULT_PACKAGES：去掉 upnp / 风扇 / wifi 历史
