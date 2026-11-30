@@ -14,7 +14,11 @@ wget -N https://github.com/LiBwrt/LibWrt/raw/refs/heads/25.12-nss/Config.in -P .
 
 rm -rf feeds/kiddin9/shortcut-fe
 
-git clone https://github.com/qosmio/nss-packages.git package/nss-packages
+# 2026-11-30：nss-packages 从 qosmio 换成 laipeng668 的 NSS-LibWrt 分支
+# 原因：qosmio 版停更一年，qca-nss-ecm 的 nf_conntrack_* 接口与内核 6.12.118 不兼容，
+#       编译报 "passing argument 2 of 'nf_conntrack_register_notifier' from incompatible pointer type"
+# laipeng668 的 f9cb6823 提交明确修复了 "build with kernel 6.12.114+"
+git clone -b NSS-LibWrt https://github.com/laipeng668/nss-packages.git package/nss-packages
 git clone https://github.com/qosmio/sqm-scripts-nss.git package/sqm-scripts-nss
 
 sed -i "/ECM_INTERFACE_RAWIP_ENABLE/d"  package/nss-packages/qca-nss-ecm/Makefile
